@@ -1,6 +1,9 @@
 using System.Text;
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using NeighborGoods.Data;
+using NeighborGoods.Data.Notifications;
 
 namespace NeighborGoods.Notifications;
 
@@ -8,8 +11,12 @@ public sealed class LineMessageSender(
     HttpClient httpClient,
     IOptions<LineMessagingOptions> options,
     LinePushQuotaTracker pushQuotaTracker,
+    NeighborGoodsDbContext dbContext,
     ILogger<LineMessageSender> logger) : ILineMessageSender
 {
+    private const int AltTextMaxLength = 200;
+    private const int ProviderResponseMaxLength = 2000;
+
     private readonly LineMessagingOptions _options = options.Value;
 
     public async Task ReplyFlexAsync(
@@ -44,34 +51,42 @@ public sealed class LineMessageSender(
                 }
         };
 
-        await PostPayloadAsync("/message/reply", payload, replyToken, isPush: false, cancellationToken);
+        _ = await PostPayloadAsync("/message/reply", payload, replyToken, isPush: false, cancellationToken);
     }
 
     public async Task PushFlexAsync(
         string lineUserId,
         string altText,
         object flexContents,
+        LinePushContext context,
         CancellationToken cancellationToken = default)
     {
-        _ = await TryPushFlexAsync(lineUserId, altText, flexContents, cancellationToken);
+        _ = await TryPushFlexAsync(lineUserId, altText, flexContents, context, cancellationToken);
     }
 
     public async Task<LinePushAttemptResult> TryPushFlexAsync(
         string lineUserId,
         string altText,
         object flexContents,
+        LinePushContext context,
         CancellationToken cancellationToken = default,
         int billingUnits = 1)
     {
+        ArgumentNullException.ThrowIfNull(context);
+
         if (!HasAccessTokenConfigured())
         {
-            return LinePushAttemptResult.MissingToken();
+            var missingToken = LinePushAttemptResult.MissingToken();
+            await TryWriteAuditAsync(lineUserId, altText, context, missingToken, cancellationToken);
+            return missingToken;
         }
 
         if (string.IsNullOrWhiteSpace(lineUserId))
         {
             logger.LogWarning("LINE push 略過：lineUserId 為空");
-            return LinePushAttemptResult.MissingLineUserId();
+            var missingUser = LinePushAttemptResult.MissingLineUserId();
+            await TryWriteAuditAsync(lineUserId, altText, context, missingUser, cancellationToken);
+            return missingUser;
         }
 
         var payload = new
@@ -89,22 +104,25 @@ public sealed class LineMessageSender(
                 }
         };
 
-        return await PostPayloadAsync(
+        var result = await PostPayloadAsync(
             "/message/push",
             payload,
             lineUserId,
             isPush: true,
             cancellationToken,
             billingUnits);
+        await TryWriteAuditAsync(lineUserId, altText, context, result, cancellationToken);
+        return result;
     }
 
     public async Task SendTextAsync(
         string lineUserId,
         string message,
+        LinePushContext context,
         CancellationToken cancellationToken = default)
     {
         var flexContents = BuildSimpleFlex(message, null, null);
-        await PushFlexAsync(lineUserId, message, flexContents, cancellationToken);
+        await PushFlexAsync(lineUserId, message, flexContents, context, cancellationToken);
     }
 
     public async Task SendLinkAsync(
@@ -112,21 +130,62 @@ public sealed class LineMessageSender(
         string message,
         string linkUrl,
         string linkText,
+        LinePushContext context,
         CancellationToken cancellationToken = default)
     {
         var flexContents = BuildSimpleFlex(message, linkText, linkUrl);
-        await PushFlexAsync(lineUserId, message, flexContents, cancellationToken);
+        await PushFlexAsync(lineUserId, message, flexContents, context, cancellationToken);
     }
 
     private bool HasAccessTokenConfigured()
     {
-        if (string.IsNullOrWhiteSpace(_options.ChannelAccessToken))
+        if (!string.IsNullOrWhiteSpace(_options.ChannelAccessToken))
         {
-            logger.LogWarning("LINE 訊息略過：未設定 ChannelAccessToken");
-            return false;
+            return true;
         }
 
-        return true;
+        logger.LogWarning("LINE 訊息略過：未設定 ChannelAccessToken");
+        return false;
+    }
+
+    private async Task TryWriteAuditAsync(
+        string? lineUserId,
+        string altText,
+        LinePushContext context,
+        LinePushAttemptResult result,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var log = new LinePushLog
+            {
+                Id = Guid.NewGuid(),
+                CreatedAt = DateTime.UtcNow,
+                UserId = string.IsNullOrWhiteSpace(context.UserId) ? null : context.UserId,
+                LineUserId = lineUserId ?? string.Empty,
+                Kind = string.IsNullOrWhiteSpace(context.Kind) ? "Unknown" : context.Kind.Trim(),
+                AltText = Truncate(altText, AltTextMaxLength),
+                ConversationId = context.ConversationId,
+                ListingId = context.ListingId,
+                RelatedEntityId = context.RelatedEntityId,
+                Success = result.Success,
+                ResultCode = result.Code,
+                HttpStatusCode = result.HttpStatusCode,
+                ProviderResponse = TruncateNullable(result.ProviderResponse, ProviderResponseMaxLength)
+            };
+
+            dbContext.LinePushLogs.Add(log);
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(
+                ex,
+                "LINE push audit 寫入失敗：Kind={Kind}, LineUserId={LineUserId}, Code={Code}",
+                context.Kind,
+                lineUserId,
+                result.Code);
+        }
     }
 
     private async Task<LinePushAttemptResult> PostPayloadAsync(
@@ -170,6 +229,26 @@ public sealed class LineMessageSender(
             logger.LogError(ex, "LINE 訊息發生例外：Target={TargetId}, Endpoint={Endpoint}", targetId, endpoint);
             return LinePushAttemptResult.Exception(ex.Message);
         }
+    }
+
+    private static string Truncate(string? value, int maxLength)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return string.Empty;
+        }
+
+        return value.Length <= maxLength ? value : value[..maxLength];
+    }
+
+    private static string? TruncateNullable(string? value, int maxLength)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return value;
+        }
+
+        return value.Length <= maxLength ? value : value[..maxLength];
     }
 
     private static object BuildSimpleFlex(string message, string? buttonText, string? buttonUrl)

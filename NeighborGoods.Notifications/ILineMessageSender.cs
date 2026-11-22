@@ -12,18 +12,21 @@ public interface ILineMessageSender
         string lineUserId,
         string altText,
         object flexContents,
+        LinePushContext context,
         CancellationToken cancellationToken = default);
 
     Task<LinePushAttemptResult> TryPushFlexAsync(
         string lineUserId,
         string altText,
         object flexContents,
+        LinePushContext context,
         CancellationToken cancellationToken = default,
         int billingUnits = 1);
 
     Task SendTextAsync(
         string lineUserId,
         string message,
+        LinePushContext context,
         CancellationToken cancellationToken = default);
 
     Task SendLinkAsync(
@@ -31,5 +34,6 @@ public interface ILineMessageSender
         string message,
         string linkUrl,
         string linkText,
+        LinePushContext context,
         CancellationToken cancellationToken = default);
 }

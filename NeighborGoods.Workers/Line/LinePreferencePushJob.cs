@@ -66,6 +66,7 @@ public sealed class LinePreferencePushJob(
                 user.LineMessagingApiUserId!,
                 card.AltText,
                 card.Contents,
+                new LinePushContext(LinePushKinds.Preference, UserId: user.Id),
                 cancellationToken);
             user.LineNotificationLastSentAt = now;
             sentCount += 1;

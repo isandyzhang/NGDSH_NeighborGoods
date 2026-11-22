@@ -4,6 +4,7 @@ const tabs = [
   { label: '首頁', to: '/admin' },
   { label: '跑馬燈', to: '/admin/announcements' },
   { label: '問卷回覆', to: '/admin/surveys' },
+  { label: 'LINE Push', to: '/admin/line-push-logs' },
   { label: '社宅管理', to: '/admin/housing' },
   { label: '商品列表', to: '/admin/listings' },
   { label: '會員管理', to: '/admin/members' },

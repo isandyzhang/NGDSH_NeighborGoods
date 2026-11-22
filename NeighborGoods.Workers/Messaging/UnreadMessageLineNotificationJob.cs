@@ -170,6 +170,11 @@ public sealed class UnreadMessageLineNotificationJob(
                     lineUserId,
                     card.AltText,
                     card.Contents,
+                    new LinePushContext(
+                        LinePushKinds.Unread,
+                        UserId: userId,
+                        ConversationId: conversationId,
+                        ListingId: conversation.ListingId),
                     cancellationToken);
 
                 var user = await dbContext.AspNetUsers.FirstOrDefaultAsync(x => x.Id == userId, cancellationToken);

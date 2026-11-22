@@ -43,6 +43,9 @@ const OpenSurveyPage = lazy(() =>
 const AdminSurveysPage = lazy(() =>
   import('@/features/admin/pages/AdminSurveysPage').then((module) => ({ default: module.AdminSurveysPage })),
 )
+const AdminLinePushLogsPage = lazy(() =>
+  import('@/features/admin/pages/AdminLinePushLogsPage').then((module) => ({ default: module.AdminLinePushLogsPage })),
+)
 const FavoritesPage = lazy(() => import('@/features/favorites/pages/FavoritesPage').then((module) => ({ default: module.FavoritesPage })))
 const PrivacyPage = lazy(() => import('@/features/legal/pages/PrivacyPage').then((module) => ({ default: module.PrivacyPage })))
 const TermsPage = lazy(() => import('@/features/legal/pages/TermsPage').then((module) => ({ default: module.TermsPage })))
@@ -247,6 +250,7 @@ export const AppRouter = () => {
                 <Route path="/admin" element={<AdminDashboardPage />} />
                 <Route path="/admin/announcements" element={<AdminAnnouncementsPage />} />
                 <Route path="/admin/surveys" element={<AdminSurveysPage />} />
+                <Route path="/admin/line-push-logs" element={<AdminLinePushLogsPage />} />
                 <Route path="/admin/housing" element={<AdminHousingPage />} />
                 <Route path="/admin/listings" element={<AdminListingsPage />} />
                 <Route path="/admin/members" element={<AdminMembersPage />} />
