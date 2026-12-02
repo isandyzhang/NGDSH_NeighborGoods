@@ -5,7 +5,7 @@ namespace NeighborGoods.Api.Tests;
 internal sealed class FakeLineMessageSender : ILineMessageSender
 {
     public static List<(string ReplyToken, string AltText)> ReplyFlexMessages { get; } = [];
-    public static List<(string UserId, string AltText)> PushFlexMessages { get; } = [];
+    public static List<(string UserId, string AltText, LinePushContext Context)> PushFlexMessages { get; } = [];
 
     public Task ReplyFlexAsync(
         string replyToken,
@@ -21,25 +21,32 @@ internal sealed class FakeLineMessageSender : ILineMessageSender
         string lineUserId,
         string altText,
         object flexContents,
+        LinePushContext context,
         CancellationToken cancellationToken = default)
     {
-        return TryPushFlexAsync(lineUserId, altText, flexContents, cancellationToken);
+        return TryPushFlexAsync(lineUserId, altText, flexContents, context, cancellationToken);
     }
 
     public Task<LinePushAttemptResult> TryPushFlexAsync(
         string lineUserId,
         string altText,
         object flexContents,
+        LinePushContext context,
         CancellationToken cancellationToken = default,
         int billingUnits = 1)
     {
-        PushFlexMessages.Add((lineUserId, altText));
+        _ = billingUnits;
+        PushFlexMessages.Add((lineUserId, altText, context));
         return Task.FromResult(LinePushAttemptResult.Ok());
     }
 
-    public Task SendTextAsync(string lineUserId, string message, CancellationToken cancellationToken = default)
+    public Task SendTextAsync(
+        string lineUserId,
+        string message,
+        LinePushContext context,
+        CancellationToken cancellationToken = default)
     {
-        return PushFlexAsync(lineUserId, message, new { legacy = true, message }, cancellationToken);
+        return PushFlexAsync(lineUserId, message, new { legacy = true, message }, context, cancellationToken);
     }
 
     public Task SendLinkAsync(
@@ -47,12 +54,14 @@ internal sealed class FakeLineMessageSender : ILineMessageSender
         string message,
         string linkUrl,
         string linkText,
+        LinePushContext context,
         CancellationToken cancellationToken = default)
     {
         return PushFlexAsync(
             lineUserId,
             message,
             new { legacy = true, message, linkUrl, linkText },
+            context,
             cancellationToken);
     }
 

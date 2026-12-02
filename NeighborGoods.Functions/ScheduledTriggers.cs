@@ -24,7 +24,7 @@ public sealed class ScheduledTriggers(
 
     [Function(nameof(UnreadMessageLineTimer))]
     public Task UnreadMessageLineTimer(
-        [TimerTrigger("0 */1 * * * *")] TimerInfo timerInfo,
+        [TimerTrigger("0 */10 * * * *")] TimerInfo timerInfo,
         CancellationToken cancellationToken) =>
         RunAsync(
             nameof(UnreadMessageLineTimer),

@@ -123,6 +123,12 @@ public sealed class PurchaseRequestScheduledOperations(
                     seller.LineMessagingApiUserId!,
                     card.AltText,
                     card.Contents,
+                    new LinePushContext(
+                        LinePushKinds.PurchaseReminder,
+                        UserId: request.SellerId,
+                        ConversationId: request.ConversationId,
+                        ListingId: request.ListingId,
+                        RelatedEntityId: request.Id),
                     cancellationToken);
                 seller.LineNotificationLastSentAt = now;
             }

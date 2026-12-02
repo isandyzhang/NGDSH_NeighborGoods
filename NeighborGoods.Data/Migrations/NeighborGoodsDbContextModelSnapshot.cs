@@ -983,6 +983,68 @@ namespace NeighborGoods.Data.Migrations
                     b.ToTable("ListingResidences", (string)null);
                 });
 
+            modelBuilder.Entity("NeighborGoods.Data.Notifications.LinePushLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AltText")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid?>("ConversationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("HttpStatusCode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("LineUserId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<Guid?>("ListingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ProviderResponse")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<Guid?>("RelatedEntityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ResultCode")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<bool>("Success")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("UserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex(new[] { "CreatedAt" }, "IX_LinePushLogs_CreatedAt");
+
+                    b.HasIndex(new[] { "Kind", "CreatedAt" }, "IX_LinePushLogs_Kind_CreatedAt");
+
+                    b.HasIndex(new[] { "UserId", "CreatedAt" }, "IX_LinePushLogs_UserId_CreatedAt");
+
+                    b.ToTable("LinePushLogs", (string)null);
+                });
+
             modelBuilder.Entity("NeighborGoods.Data.Surveys.SurveyResponse", b =>
                 {
                     b.Property<Guid>("Id")

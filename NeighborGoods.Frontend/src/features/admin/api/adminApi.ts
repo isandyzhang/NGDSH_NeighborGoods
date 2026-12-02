@@ -25,6 +25,42 @@ export type AdminLineTransactionGroup = {
   inactive: AdminLineTransactionGroupItem[]
 }
 
+export type AdminLinePushLogItem = {
+  id: string
+  createdAt: string
+  kind: string
+  userId: string | null
+  displayName: string | null
+  lineUserId: string
+  altText: string
+  success: boolean
+  resultCode: string
+  httpStatusCode: number | null
+  providerResponse: string | null
+  conversationId: string | null
+  listingId: string | null
+  relatedEntityId: string | null
+}
+
+export type AdminLinePushLogList = {
+  items: AdminLinePushLogItem[]
+  page: number
+  pageSize: number
+  totalCount: number
+  totalPages: number
+  successCount: number
+}
+
+export type AdminLinePushLogQuery = {
+  page?: number
+  pageSize?: number
+  kind?: string
+  success?: boolean
+  userId?: string
+  from?: string
+  to?: string
+}
+
 export type AdminDashboard = {
   kpi: {
     totalListings: number
@@ -587,6 +623,11 @@ export const adminApi = {
     const response = await http.post<ApiResponse<AdminLineTransactionGroup>>(
       `/api/v1/admin/line/transaction-group/${id}/activate`,
     )
+    return unwrapApiResponse(response.data)
+  },
+
+  async listLinePushLogs(params?: AdminLinePushLogQuery): Promise<AdminLinePushLogList> {
+    const response = await http.get<ApiResponse<AdminLinePushLogList>>('/api/v1/admin/line/push-logs', { params })
     return unwrapApiResponse(response.data)
   },
 }

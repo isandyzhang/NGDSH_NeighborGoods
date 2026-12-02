@@ -120,6 +120,11 @@ public sealed class ListingExpiryJob(
                     seller.LineMessagingApiUserId!,
                     card.AltText,
                     card.Contents,
+                    new LinePushContext(
+                        LinePushKinds.ListingExpiry,
+                        UserId: seller.Id,
+                        ListingId: payloads.Count == 1 ? payloads[0].ListingId : null,
+                        RelatedEntityId: payloads.Count == 1 ? payloads[0].ListingId : null),
                     cancellationToken);
                 seller.LineNotificationLastSentAt = now;
                 return true;

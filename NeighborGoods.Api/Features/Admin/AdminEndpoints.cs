@@ -123,6 +123,10 @@ public static class AdminEndpoints
         .WithName("AdminActivateLineTransactionGroupV1")
         .RequireAuthorization();
 
+        app.MapGet("/api/v1/admin/line/push-logs", GetAdminLinePushLogsAsync)
+        .WithName("AdminGetLinePushLogsV1")
+        .RequireAuthorization();
+
         return app;
     }
 
@@ -1125,6 +1129,118 @@ public static class AdminEndpoints
         return Results.Ok(ApiResponseFactory.Success(dto, httpContext));
     }
 
+    private static async Task<IResult> GetAdminLinePushLogsAsync(
+        HttpContext httpContext,
+        ICurrentUserContext currentUser,
+        NeighborGoodsDbContext dbContext,
+        int page = 1,
+        int pageSize = 20,
+        string? kind = null,
+        bool? success = null,
+        string? userId = null,
+        DateTime? from = null,
+        DateTime? to = null,
+        CancellationToken ct = default)
+    {
+        var isAdmin = await IsAdminAsync(currentUser, dbContext, ct);
+        if (!isAdmin)
+        {
+            return Results.Json(
+                ApiResponseFactory.Error("FORBIDDEN", "僅管理員可存取此資源", httpContext),
+                statusCode: StatusCodes.Status403Forbidden);
+        }
+
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        var fromUtc = from?.Kind switch
+        {
+            DateTimeKind.Utc => from.Value,
+            DateTimeKind.Local => from.Value.ToUniversalTime(),
+            _ => from.HasValue ? DateTime.SpecifyKind(from.Value, DateTimeKind.Utc) : DateTime.UtcNow.AddDays(-7)
+        };
+        var toUtc = to?.Kind switch
+        {
+            DateTimeKind.Utc => to.Value,
+            DateTimeKind.Local => to.Value.ToUniversalTime(),
+            _ => to.HasValue ? DateTime.SpecifyKind(to.Value, DateTimeKind.Utc) : (DateTime?)null
+        };
+
+        var query = dbContext.LinePushLogs.AsNoTracking()
+            .Where(x => x.CreatedAt >= fromUtc);
+
+        if (toUtc.HasValue)
+        {
+            query = query.Where(x => x.CreatedAt <= toUtc.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(kind))
+        {
+            var normalizedKind = kind.Trim();
+            query = query.Where(x => x.Kind == normalizedKind);
+        }
+
+        if (success.HasValue)
+        {
+            query = query.Where(x => x.Success == success.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(userId))
+        {
+            var normalizedUserId = userId.Trim();
+            query = query.Where(x => x.UserId == normalizedUserId);
+        }
+
+        var totalCount = await query.CountAsync(ct);
+        var successCount = await query.CountAsync(x => x.Success, ct);
+        var logs = await query
+            .OrderByDescending(x => x.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
+
+        var userIds = logs
+            .Where(x => !string.IsNullOrWhiteSpace(x.UserId))
+            .Select(x => x.UserId!)
+            .Distinct()
+            .ToList();
+        var displayNames = userIds.Count == 0
+            ? new Dictionary<string, string>()
+            : await dbContext.AspNetUsers
+                .AsNoTracking()
+                .Where(x => userIds.Contains(x.Id))
+                .Select(x => new { x.Id, x.DisplayName })
+                .ToDictionaryAsync(x => x.Id, x => x.DisplayName, ct);
+
+        var items = logs.Select(log => new AdminLinePushLogItemResponse(
+            log.Id,
+            log.CreatedAt,
+            log.Kind,
+            log.UserId,
+            log.UserId != null && displayNames.TryGetValue(log.UserId, out var displayName)
+                ? displayName
+                : null,
+            log.LineUserId,
+            log.AltText,
+            log.Success,
+            log.ResultCode,
+            log.HttpStatusCode,
+            log.ProviderResponse,
+            log.ConversationId,
+            log.ListingId,
+            log.RelatedEntityId)).ToList();
+
+        var totalPages = totalCount == 0 ? 0 : (int)Math.Ceiling(totalCount / (double)pageSize);
+        var payload = new AdminLinePushLogListResponse(
+            items,
+            page,
+            pageSize,
+            totalCount,
+            totalPages,
+            successCount);
+        return Results.Ok(ApiResponseFactory.Success(payload, httpContext));
+    }
+
     private static async Task<IResult> GetAdminSurveysAsync(
         HttpContext httpContext,
         ICurrentUserContext currentUser,
@@ -1292,6 +1408,7 @@ public static class AdminEndpoints
             lineUserId,
             sampleCard.AltText,
             sampleCard.Contents,
+            new LinePushContext(LinePushKinds.AdminTest, UserId: userId),
             ct);
 
         var message = pushResult.Success

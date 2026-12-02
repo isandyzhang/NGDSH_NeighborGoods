@@ -3,6 +3,7 @@ using NeighborGoods.Data.Announcements;
 using NeighborGoods.Data.LegacyEntities;
 using NeighborGoods.Data.Line;
 using NeighborGoods.Data.Listings;
+using NeighborGoods.Data.Notifications;
 using NeighborGoods.Data.Surveys;
 using ListingEntity = NeighborGoods.Data.Listings.Listing;
 
@@ -33,6 +34,7 @@ public sealed class NeighborGoodsDbContext(DbContextOptions<NeighborGoodsDbConte
     public DbSet<PurchaseRequest> PurchaseRequests => Set<PurchaseRequest>();
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<SiteAnnouncement> SiteAnnouncements => Set<SiteAnnouncement>();
+    public DbSet<LinePushLog> LinePushLogs => Set<LinePushLog>();
     public DbSet<SurveyResponse> SurveyResponses => Set<SurveyResponse>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -417,6 +419,22 @@ public sealed class NeighborGoodsDbContext(DbContextOptions<NeighborGoodsDbConte
             entity.Property(e => e.CreatedByUserId).HasMaxLength(450);
             entity.Property(e => e.UpdatedByUserId).HasMaxLength(450);
             entity.HasIndex(e => new { e.IsEnabled, e.StartsAt, e.EndsAt, e.SortOrder }, "IX_SiteAnnouncements_Active_Display");
+        });
+
+        modelBuilder.Entity<LinePushLog>(entity =>
+        {
+            entity.ToTable("LinePushLogs");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.Property(e => e.UserId).HasMaxLength(450);
+            entity.Property(e => e.LineUserId).HasMaxLength(128).IsRequired();
+            entity.Property(e => e.Kind).HasMaxLength(32).IsRequired();
+            entity.Property(e => e.AltText).HasMaxLength(200).IsRequired();
+            entity.Property(e => e.ResultCode).HasMaxLength(64).IsRequired();
+            entity.Property(e => e.ProviderResponse).HasMaxLength(2000);
+            entity.HasIndex(e => e.CreatedAt, "IX_LinePushLogs_CreatedAt");
+            entity.HasIndex(e => new { e.Kind, e.CreatedAt }, "IX_LinePushLogs_Kind_CreatedAt");
+            entity.HasIndex(e => new { e.UserId, e.CreatedAt }, "IX_LinePushLogs_UserId_CreatedAt");
         });
 
         modelBuilder.Entity<SurveyResponse>(entity =>

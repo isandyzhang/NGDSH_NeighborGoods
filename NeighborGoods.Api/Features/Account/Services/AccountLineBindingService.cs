@@ -173,6 +173,7 @@ public sealed class AccountLineBindingService(
             user.LineMessagingApiUserId,
             "LINE 綁定成功",
             "歡迎使用 LINE 通知功能！您現在可以透過 LINE 接收訊息通知。",
+            user.Id,
             cancellationToken);
 
         return (true, null, null);
@@ -206,6 +207,7 @@ public sealed class AccountLineBindingService(
                 lineUserId,
                 "歡迎回來",
                 "歡迎回來！您已經綁定 LINE 通知功能。",
+                existingUser.Id,
                 cancellationToken);
             return;
         }
@@ -214,6 +216,7 @@ public sealed class AccountLineBindingService(
             lineUserId,
             "LINE 通知綁定",
             "請至 NeighborGoods 網站「我的帳號」開啟 LINE 官方通知綁定，依畫面於 LINE 內完成即可收到訊息通知。",
+            userId: null,
             cancellationToken);
     }
 
@@ -235,9 +238,15 @@ public sealed class AccountLineBindingService(
         string lineUserId,
         string title,
         string message,
+        string? userId,
         CancellationToken cancellationToken)
     {
         var card = flexMessageBuilder.BuildNoticeCard(title, message);
-        await lineMessageSender.PushFlexAsync(lineUserId, card.AltText, card.Contents, cancellationToken);
+        await lineMessageSender.PushFlexAsync(
+            lineUserId,
+            card.AltText,
+            card.Contents,
+            new LinePushContext(LinePushKinds.Binding, UserId: userId),
+            cancellationToken);
     }
 }

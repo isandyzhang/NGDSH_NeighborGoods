@@ -102,6 +102,11 @@ public sealed class ListingTransactionGroupShareService(
             activeGroup.GroupId,
             card.AltText,
             card.Contents,
+            new LinePushContext(
+                LinePushKinds.TransactionGroup,
+                UserId: userId,
+                ListingId: listing.Id,
+                RelatedEntityId: activeGroup.Id),
             cancellationToken,
             billingUnits: memberCount.Value);
 
