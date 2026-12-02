@@ -123,12 +123,6 @@ export const TopNav = () => {
               <img src={siteLogo} alt="" width={40} height={40} className="h-9 w-9 shrink-0 object-contain md:h-11 md:w-11" />
               <span className="tracking-[0.08em]">NeighborGoods</span>
             </Link>
-            <Link
-              to="/survey"
-              className="text-sm font-medium text-text-subtle underline-offset-4 hover:text-text-main hover:underline md:text-base"
-            >
-              填寫問卷
-            </Link>
           </div>
           {hideLoginAction ? null : isAuthenticated ? (
             <>
