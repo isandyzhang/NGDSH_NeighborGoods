@@ -3,6 +3,7 @@ import type { ListingCreateFormState } from '@/features/listings/api/listingApi'
 import type { LookupItem } from '@/features/lookups/api/lookupApi'
 import { ExpandableSelectField } from '@/shared/ui/ExpandableSelectField'
 import { Input } from '@/shared/ui/Input'
+import { listingToggleClass } from '@/shared/ui/listingTone'
 
 export type ListingFormHighlightField =
   | 'title'
@@ -31,29 +32,7 @@ type Props = {
   includeEmptyOptions?: boolean
 }
 
-const invalidBorderClass = '!border-2 !border-[#dc2626] transition-colors duration-300 ease-out'
-
-const toggleButtonClass = (tone: 'blue' | 'red' | 'green', active: boolean) => {
-  if (tone === 'blue') {
-    return `min-h-[3.2rem] rounded-xl border px-4 py-2 text-[1.45rem] font-semibold transition ${
-      active
-        ? '!border-transparent !bg-[#5E5AB5] !text-white hover:!bg-[#504B9E]'
-        : 'border-border bg-surface text-[#4f463f] hover:bg-surface-2'
-    }`
-  }
-  if (tone === 'red') {
-    return `min-h-[3.2rem] rounded-xl border px-4 py-2 text-[1.45rem] font-semibold transition ${
-      active
-        ? '!border-transparent !bg-[#B45B4D] !text-white hover:!bg-[#9F4E41]'
-        : 'border-border bg-surface text-[#4f463f] hover:bg-surface-2'
-    }`
-  }
-  return `min-h-[3.2rem] rounded-xl border px-4 py-2 text-[1.45rem] font-semibold transition ${
-    active
-      ? '!border-transparent !bg-[#2F7D4E] !text-white hover:!bg-[#276A43]'
-      : 'border-border bg-surface text-[#4f463f] hover:bg-surface-2'
-  }`
-}
+const invalidBorderClass = '!border-2 !border-danger transition-colors duration-300 ease-out'
 
 export const ListingFormFields = ({
   form,
@@ -144,7 +123,7 @@ export const ListingFormFields = ({
         <button
           type="button"
           aria-pressed={form.isFree}
-          className={toggleButtonClass('green', form.isFree)}
+          className={listingToggleClass('free', form.isFree)}
           onClick={() => onChange({ isFree: !form.isFree, price: !form.isFree ? 0 : form.price })}
         >
           免費
@@ -152,7 +131,7 @@ export const ListingFormFields = ({
         <button
           type="button"
           aria-pressed={form.isCharity}
-          className={toggleButtonClass('red', form.isCharity)}
+          className={listingToggleClass('charity', form.isCharity)}
           onClick={() => onChange({ isCharity: !form.isCharity })}
         >
           愛心捐贈
@@ -160,7 +139,7 @@ export const ListingFormFields = ({
         <button
           type="button"
           aria-pressed={form.isTradeable}
-          className={toggleButtonClass('blue', form.isTradeable)}
+          className={listingToggleClass('trade', form.isTradeable)}
           onClick={() => onChange({ isTradeable: !form.isTradeable })}
         >
           以物易物

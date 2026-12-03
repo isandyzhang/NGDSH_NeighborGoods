@@ -13,6 +13,18 @@
   --color-text-subtle: #5f554c;
   --color-text-muted: #8f8275;
   --color-danger: #b91c1c;
+  --color-free: #2f7d4e;
+  --color-free-strong: #276942;
+  --color-free-muted: #3c8a65;
+  --color-charity: #b45b4d;
+  --color-charity-strong: #984b40;
+  --color-trade: #5e5ab5;
+  --color-trade-strong: #4f4b99;
+  --color-filter: #d6b897;
+  --color-filter-strong: #ccab87;
+  --color-filter-border: #b08f68;
+  --color-success: #2f7d4e;
+  --color-success-strong: #276942;
   --color-pill-free-default: #e7f4ea;
   --color-pill-free-active: #2f7d4e;
   --color-pill-charity-default: #fbecea;
@@ -20,6 +32,7 @@
   --color-pill-trade-default: #eceaf9;
   --color-pill-trade-active: #5e5ab5;
   --shadow-soft: 0 10px 30px rgba(37, 25, 16, 0.1);
+  --shadow-filter: 0 4px 10px rgba(37, 25, 16, 0.18);
 }
 
 * {

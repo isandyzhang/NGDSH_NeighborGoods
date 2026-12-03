@@ -22,6 +22,7 @@ import {
 import type { LookupItem } from '@/features/lookups/api/lookupApi'
 import { Button } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
+import { filterIdleClass, filterSelectedClass, quickToneActiveClass } from '@/shared/ui/listingTone'
 
 export type ExpandableFilterKey = 'category' | 'condition' | 'residence'
 export type QuickFilterKey = 'free' | 'charity' | 'tradeable'
@@ -139,9 +140,8 @@ const ExpandableSearchControl = ({
   const hasActiveQuery = searchInput.trim().length >= 2
   const heightClass = size === 'desktop' ? 'h-[4.2rem]' : 'h-14'
   const iconClass = size === 'desktop' ? 'h-7 w-7' : 'h-6 w-6'
-  const activeSurface =
-    '!border-[#B08F68] !bg-[#D6B897] !text-text-main shadow-[0_4px_10px_rgba(37,25,16,0.18)]'
-  const idleSurface = 'border-border bg-surface text-text-main hover:bg-surface-2'
+  const activeSurface = filterSelectedClass
+  const idleSurface = filterIdleClass
 
   if (!searchExpanded) {
     return (
@@ -240,9 +240,7 @@ const renderMultiOptions = (
             onClick={() => onToggle(option.id)}
             variant="secondary"
             className={`animate-fade-in min-h-[3.6rem] w-full rounded-xl border px-3 py-2 text-xl font-semibold transition focus-visible:outline-none ${
-              active
-                ? '!border-[#B08F68] !bg-[#D6B897] !text-text-main shadow-[0_4px_10px_rgba(37,25,16,0.18)] hover:!bg-[#CCAB87]'
-                : 'border-border bg-surface text-text-main hover:bg-surface-2'
+              active ? filterSelectedClass : filterIdleClass
             }`}
             style={{ animationDelay: `${index * 45}ms` }}
           >

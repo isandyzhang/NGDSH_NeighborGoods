@@ -26,6 +26,12 @@
 - `text-subtle`: `#5f554c`（次要文字）
 - `text-muted`: `#8f8275`（輔助資訊）
 - `danger`: `#b91c1c`（錯誤）
+- `free` / `free-strong` / `free-muted`: `#2f7d4e` / `#276942` / `#3c8a65`（免費填色、hover、價格文字）
+- `charity` / `charity-strong`: `#b45b4d` / `#984b40`（愛心捐贈、收藏）
+- `trade` / `trade-strong`: `#5e5ab5` / `#4f4b99`（以物易物）
+- `filter` / `filter-strong` / `filter-border`: `#d6b897` / `#ccab87` / `#b08f68`（篩選選中）
+- `success` / `success-strong`: 與 `free` 同色（成功訊息、正向操作）
+- 畫面請用 `src/shared/ui/listingTone.ts` 的 class，不要再寫這幾組色碼
 
 ### 字體
 
