@@ -1,12 +1,15 @@
 import { AppRouter } from '@/app/AppRouter'
 import { ListingExpiryLoginPrompt } from '@/features/listings/components/ListingExpiryLoginPrompt'
 import { ApiWarmupGate } from '@/features/system/components/ApiWarmupGate'
+import { AppEntrance } from '@/features/system/components/AppEntrance'
 
 function App() {
   return (
     <ApiWarmupGate>
-      <AppRouter />
-      <ListingExpiryLoginPrompt />
+      <AppEntrance>
+        <AppRouter />
+        <ListingExpiryLoginPrompt />
+      </AppEntrance>
     </ApiWarmupGate>
   )
 }

@@ -5,6 +5,9 @@ import { pingApi } from '@/shared/api/warmup'
 import { getButtonClassName } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
 
+/** 後端已 always-on 時設為 false，可直接略過啟動等待畫面。 */
+const API_WARMUP_ENABLED = false
+
 const WARMUP_TIMEOUT_MESSAGE = '啟動時間比預期久一點，請再試一次'
 const WARMUP_RETRY_LABEL = '再試一次'
 const LINE_OFFICIAL_ACCOUNT_URL = 'https://lin.ee/6ZqrGei'
@@ -38,6 +41,14 @@ const delay = (ms: number, signal: AbortSignal): Promise<void> =>
   })
 
 export const ApiWarmupGate = ({ children }: PropsWithChildren) => {
+  if (!API_WARMUP_ENABLED) {
+    return children
+  }
+
+  return <ApiWarmupGateActive>{children}</ApiWarmupGateActive>
+}
+
+const ApiWarmupGateActive = ({ children }: PropsWithChildren) => {
   const [phase, setPhase] = useState<GatePhase>('warming')
   const [retryKey, setRetryKey] = useState(0)
   const [knowledgeIndex, setKnowledgeIndex] = useState(0)
