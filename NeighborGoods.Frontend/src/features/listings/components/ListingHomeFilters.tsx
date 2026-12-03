@@ -22,7 +22,7 @@ import {
 import type { LookupItem } from '@/features/lookups/api/lookupApi'
 import { Button } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
-import { filterIdleClass, filterSelectedClass, quickToneActiveClass } from '@/shared/ui/listingTone'
+import { filterIdleClass, filterSelectedClass } from '@/shared/ui/listingTone'
 
 export type ExpandableFilterKey = 'category' | 'condition' | 'residence'
 export type QuickFilterKey = 'free' | 'charity' | 'tradeable'
