@@ -202,6 +202,131 @@ public sealed class LineTransactionGroupTests
             activateBody.GetProperty("data").GetProperty("active").GetProperty("groupId").GetString());
     }
 
+    [Fact]
+    public async Task CreateListing_WithShareToTransactionGroup_PushesFlex()
+    {
+        FakeLineMessageSender.Reset();
+        using var factory = new ListingApiFactory(_fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        await SeedActiveGroupAsync(factory, "C-create-share-ok");
+
+        var quota = factory.Services.GetRequiredService<ILineMessagingQuotaService>() as FakeLineMessagingQuotaService;
+        Assert.NotNull(quota);
+        quota!.MemberCount = 4;
+        quota.RemainingCount = 100;
+
+        await AuthenticateAsAsync(client, ConfirmedUserName, UserPassword);
+        using var form = BuildCreateListingForm(new
+        {
+            title = "刊登自動推群組",
+            description = "測試",
+            categoryCode = 1,
+            conditionCode = 1,
+            price = 100,
+            residenceCode = 2,
+            pickupLocation = "私訊",
+            shareToTransactionGroup = true
+        });
+
+        var response = await client.PostAsync("/api/v1/listings", form);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(body.GetProperty("success").GetBoolean());
+        var share = body.GetProperty("data").GetProperty("lineGroupShare");
+        Assert.True(share.GetProperty("attempted").GetBoolean());
+        Assert.True(share.GetProperty("shared").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, share.GetProperty("code").ValueKind);
+        Assert.Single(FakeLineMessageSender.PushFlexMessages);
+        Assert.Equal("C-create-share-ok", FakeLineMessageSender.PushFlexMessages[0].UserId);
+    }
+
+    [Fact]
+    public async Task CreateListing_WithShareToTransactionGroup_WithoutGroup_StillCreates()
+    {
+        FakeLineMessageSender.Reset();
+        using var factory = new ListingApiFactory(_fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        await AuthenticateAsAsync(client, ConfirmedUserName, UserPassword);
+
+        using var form = BuildCreateListingForm(new
+        {
+            title = "刊登推群組缺群組",
+            description = "測試",
+            categoryCode = 1,
+            conditionCode = 1,
+            price = 100,
+            residenceCode = 2,
+            pickupLocation = "私訊",
+            shareToTransactionGroup = true
+        });
+
+        var response = await client.PostAsync("/api/v1/listings", form);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(body.GetProperty("success").GetBoolean());
+        Assert.NotEqual(Guid.Empty, body.GetProperty("data").GetProperty("id").GetGuid());
+        var share = body.GetProperty("data").GetProperty("lineGroupShare");
+        Assert.True(share.GetProperty("attempted").GetBoolean());
+        Assert.False(share.GetProperty("shared").GetBoolean());
+        Assert.Equal("LINE_TRANSACTION_GROUP_MISSING", share.GetProperty("code").GetString());
+        Assert.Empty(FakeLineMessageSender.PushFlexMessages);
+    }
+
+    [Fact]
+    public async Task CreateListing_WithoutShareToTransactionGroup_DoesNotPush()
+    {
+        FakeLineMessageSender.Reset();
+        using var factory = new ListingApiFactory(_fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        await SeedActiveGroupAsync(factory, "C-create-share-skip");
+
+        await AuthenticateAsAsync(client, ConfirmedUserName, UserPassword);
+        using var form = BuildCreateListingForm(new
+        {
+            title = "刊登不推群組",
+            description = "測試",
+            categoryCode = 1,
+            conditionCode = 1,
+            price = 100,
+            residenceCode = 2,
+            pickupLocation = "私訊",
+            shareToTransactionGroup = false
+        });
+
+        var response = await client.PostAsync("/api/v1/listings", form);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(body.GetProperty("success").GetBoolean());
+        var share = body.GetProperty("data").GetProperty("lineGroupShare");
+        Assert.False(share.GetProperty("attempted").GetBoolean());
+        Assert.False(share.GetProperty("shared").GetBoolean());
+        Assert.Empty(FakeLineMessageSender.PushFlexMessages);
+    }
+
+    private static readonly JsonSerializerOptions CamelCaseJson = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    };
+
+    private static MultipartFormDataContent BuildCreateListingForm(object payload, int imageCount = 1)
+    {
+        var imageBytes = new byte[] { 1, 2, 3, 4, 5 };
+        var form = new MultipartFormDataContent();
+        var json = JsonSerializer.Serialize(payload, CamelCaseJson);
+        form.Add(new StringContent(json, Encoding.UTF8, "application/json"), "payload");
+        for (var i = 0; i < imageCount; i++)
+        {
+            var fileContent = new ByteArrayContent(imageBytes);
+            fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse("image/jpeg");
+            form.Add(fileContent, "images", $"img-{i}.jpg");
+        }
+
+        return form;
+    }
+
     private static async Task SeedActiveGroupAsync(ListingApiFactory factory, string groupId)
     {
         await using var scope = factory.Services.CreateAsyncScope();

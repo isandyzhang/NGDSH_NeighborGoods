@@ -1,6 +1,6 @@
-﻿import { useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { listingApi } from '@/features/listings/api/listingApi'
+import { listingApi, type CreateListingLineGroupShareResult } from '@/features/listings/api/listingApi'
 import { ListingLineShareButton } from '@/features/listings/components/ListingLineShareButton'
 import type { ShareListingOptions } from '@/features/listings/utils/lineShare'
 import { formatListingPrice } from '@/features/listings/utils/listingFormat'
@@ -15,6 +15,7 @@ export type CreatedListingSummary = {
   conditionName: string
   isFree: boolean
   price: number
+  lineGroupShare?: CreateListingLineGroupShareResult
 }
 
 type CreateListingSuccessModalProps = {
@@ -26,7 +27,35 @@ type CreateListingSuccessModalProps = {
 export const CreateListingSuccessModal = ({ open, listing, onClose }: CreateListingSuccessModalProps) => {
   const navigate = useNavigate()
   const [groupShareBusy, setGroupShareBusy] = useState(false)
+  const [groupShareShared, setGroupShareShared] = useState(false)
   const [groupShareNotice, setGroupShareNotice] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!open || !listing) {
+      return
+    }
+
+    const share = listing.lineGroupShare
+    if (!share) {
+      setGroupShareShared(false)
+      setGroupShareNotice(null)
+      return
+    }
+
+    if (share.shared) {
+      setGroupShareShared(true)
+      setGroupShareNotice('已推播商品卡到交易群組。')
+      return
+    }
+
+    setGroupShareShared(false)
+    if (share.attempted && share.message) {
+      setGroupShareNotice(share.message)
+      return
+    }
+
+    setGroupShareNotice(null)
+  }, [open, listing])
 
   const shareOptions = useMemo((): ShareListingOptions | null => {
     if (!listing) {
@@ -50,11 +79,12 @@ export const CreateListingSuccessModal = ({ open, listing, onClose }: CreateList
 
   const handleClose = () => {
     setGroupShareNotice(null)
+    setGroupShareShared(false)
     onClose()
   }
 
   const handleShareToTransactionGroup = async () => {
-    if (!listing || groupShareBusy) {
+    if (!listing || groupShareBusy || groupShareShared) {
       return
     }
 
@@ -62,6 +92,7 @@ export const CreateListingSuccessModal = ({ open, listing, onClose }: CreateList
     setGroupShareNotice(null)
     try {
       await listingApi.shareToTransactionGroup(listing.id)
+      setGroupShareShared(true)
       setGroupShareNotice('已推播商品卡到交易群組。')
     } catch (err) {
       setGroupShareNotice(err instanceof ApiClientError ? err.message : '推播到交易群組失敗')
@@ -100,12 +131,14 @@ export const CreateListingSuccessModal = ({ open, listing, onClose }: CreateList
               variant="secondary"
               fullWidth
               className="min-h-[3.8rem] text-2xl font-semibold sm:text-3xl"
-              disabled={!listing || groupShareBusy}
+              disabled={!listing || groupShareBusy || groupShareShared}
               onClick={() => void handleShareToTransactionGroup()}
             >
               <span className="inline-flex items-center justify-center gap-2">
-                <span>{groupShareBusy ? '推播中…' : '分享到交易群組'}</span>
-                {!groupShareBusy ? (
+                <span>
+                  {groupShareBusy ? '推播中…' : groupShareShared ? '已推播到交易群組' : '分享到交易群組'}
+                </span>
+                {!groupShareBusy && !groupShareShared ? (
                   <span className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-sm font-medium">
                     👍 推薦
                   </span>

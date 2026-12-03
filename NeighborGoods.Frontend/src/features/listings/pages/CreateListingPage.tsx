@@ -65,6 +65,7 @@ export const CreateListingPage = () => {
   const [conditions, setConditions] = useState<LookupItem[]>([])
   const [residences, setResidences] = useState<LookupItem[]>([])
   const [submitting, setSubmitting] = useState(false)
+  const [shareToTransactionGroup, setShareToTransactionGroup] = useState(true)
   const [createdListing, setCreatedListing] = useState<CreatedListingSummary | null>(null)
   const [successModalOpen, setSuccessModalOpen] = useState(false)
   const [sellerWelcomeOpen, setSellerWelcomeOpen] = useState(false)
@@ -252,7 +253,9 @@ export const CreateListingPage = () => {
       }
       const mineBeforeCreate = await listingApi.listMine(1, 1)
       const isFirstListing = mineBeforeCreate.pagination.totalCount === 0
-      const result = await listingApi.create(payload, images)
+      const result = await listingApi.create(payload, images, {
+        shareToTransactionGroup,
+      })
       setCreatedListing({
         id: result.id,
         title: payload.title.trim(),
@@ -260,6 +263,7 @@ export const CreateListingPage = () => {
         conditionName: resolveLookupName(conditions, payload.conditionCode),
         isFree: payload.isFree,
         price: payload.price,
+        lineGroupShare: result.lineGroupShare,
       })
       if (isFirstListing && !hasSeenFirstListingSellerWelcome()) {
         setSellerWelcomeOpen(true)
@@ -371,6 +375,20 @@ export const CreateListingPage = () => {
             )}
           </div>
           {error ? <p className="text-lg text-danger">{error}</p> : null}
+          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-left">
+            <input
+              type="checkbox"
+              className="mt-1 h-5 w-5 shrink-0 accent-[#1DB446]"
+              checked={shareToTransactionGroup}
+              onChange={(event) => setShareToTransactionGroup(event.target.checked)}
+            />
+            <span className="space-y-1">
+              <span className="block text-lg font-semibold text-text-main">分享到交易群組</span>
+              <span className="block text-sm text-text-subtle">
+                由官方帳號把商品卡推播到社宅交易群，讓更多厝邊一次看到。
+              </span>
+            </span>
+          </label>
           <Button type="submit" fullWidth className="min-h-[3.4rem] text-xl font-semibold" disabled={submitting}>
             {submitting ? '建立中...' : '建立商品'}
           </Button>

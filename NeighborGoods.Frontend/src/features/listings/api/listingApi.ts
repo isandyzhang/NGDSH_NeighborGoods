@@ -212,6 +212,18 @@ export type ListingMutationPayload = {
   isTradeable: boolean
 }
 
+export type CreateListingLineGroupShareResult = {
+  attempted: boolean
+  shared: boolean
+  code: string | null
+  message: string | null
+}
+
+export type CreateListingResult = {
+  id: string
+  lineGroupShare: CreateListingLineGroupShareResult
+}
+
 export type ListingCreateFormState = Omit<
   ListingMutationPayload,
   'categoryCode' | 'conditionCode' | 'residenceCode'
@@ -323,22 +335,36 @@ export const listingApi = {
     return unwrapApiResponse(response.data)
   },
 
-  async create(payload: ListingMutationPayload, images: File[], useTopPin = false): Promise<{ id: string }> {
+  async create(
+    payload: ListingMutationPayload,
+    images: File[],
+    options: { useTopPin?: boolean; shareToTransactionGroup?: boolean } = {},
+  ): Promise<CreateListingResult> {
     const formData = new FormData()
     formData.append(
       'payload',
       JSON.stringify({
         ...payload,
         description: payload.description.trim() || null,
-        useTopPin,
+        useTopPin: options.useTopPin ?? false,
+        shareToTransactionGroup: options.shareToTransactionGroup ?? false,
       }),
     )
     images.forEach((file) => formData.append('images', file))
 
-    const response = await http.post<ApiResponse<{ id: string }>>('/api/v1/listings', formData, {
+    const response = await http.post<ApiResponse<CreateListingResult>>('/api/v1/listings', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     })
-    return unwrapApiResponse(response.data)
+    const data = unwrapApiResponse(response.data)
+    return {
+      id: data.id,
+      lineGroupShare: data.lineGroupShare ?? {
+        attempted: false,
+        shared: false,
+        code: null,
+        message: null,
+      },
+    }
   },
 
   async update(

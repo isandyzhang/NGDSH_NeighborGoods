@@ -269,6 +269,7 @@ public static class ListingEndpoints
         app.MapPost("/api/v1/listings", async (
             HttpContext httpContext,
             ListingCommandService service,
+            ListingTransactionGroupShareService shareService,
             ILoggerFactory loggerFactory,
             CancellationToken ct = default) =>
         {
@@ -330,7 +331,13 @@ public static class ListingEndpoints
                 }
 
                 var id = await service.CreateWithImagesAsync(request, files, ct);
-                var payload = new { id };
+                var lineGroupShare = await TryShareCreatedListingToTransactionGroupAsync(
+                    shareService,
+                    id,
+                    request.ShareToTransactionGroup,
+                    logger,
+                    ct);
+                var payload = new CreateListingResponse(id, lineGroupShare);
                 return Results.Created($"/api/v1/listings/{id}", ApiResponseFactory.Success(payload, httpContext));
             }
             catch (ArgumentException ex)
@@ -352,7 +359,7 @@ public static class ListingEndpoints
         .WithName("CreateListingV1")
         .WithSummary("建立商品（multipart：payload JSON + images 至少一張；需已開啟 Email 通知）")
         .WithDescription(
-            "Content-Type: multipart/form-data。欄位 **payload**：JSON 字串（與原 CreateListingRequest 相同：title、categoryCode、useTopPin 等）。欄位 **images**：重複同一欄位名稱可傳多檔，至少 1 張、最多 5 張；每檔須為允許的圖片 Content-Type 且不超過 5MB。")
+            "Content-Type: multipart/form-data。欄位 **payload**：JSON 字串（與原 CreateListingRequest 相同：title、categoryCode、useTopPin、shareToTransactionGroup 等）。欄位 **images**：重複同一欄位名稱可傳多檔，至少 1 張、最多 5 張；每檔須為允許的圖片 Content-Type 且不超過 5MB。勾選 shareToTransactionGroup 時，建立成功後會嘗試推播到交易群組；推播失敗仍回傳 201。")
         .RequireAuthorization();
 
         app.MapPut("/api/v1/listings/{id:guid}", async (
@@ -635,6 +642,58 @@ public static class ListingEndpoints
         catch (ListingAccessException ex)
         {
             return ToListingAccessResult(ex, httpContext);
+        }
+    }
+
+    private static async Task<CreateListingLineGroupShareResult> TryShareCreatedListingToTransactionGroupAsync(
+        ListingTransactionGroupShareService shareService,
+        Guid listingId,
+        bool shareToTransactionGroup,
+        ILogger logger,
+        CancellationToken cancellationToken)
+    {
+        if (!shareToTransactionGroup)
+        {
+            return new CreateListingLineGroupShareResult(
+                Attempted: false,
+                Shared: false,
+                Code: null,
+                Message: null);
+        }
+
+        try
+        {
+            await shareService.ShareAsync(listingId, cancellationToken);
+            return new CreateListingLineGroupShareResult(
+                Attempted: true,
+                Shared: true,
+                Code: null,
+                Message: null);
+        }
+        catch (ListingAccessException ex)
+        {
+            logger.LogWarning(
+                "建立商品後推播交易群組失敗：ListingId={ListingId}, Code={Code}, Message={Message}",
+                listingId,
+                ex.Code,
+                ex.Message);
+            return new CreateListingLineGroupShareResult(
+                Attempted: true,
+                Shared: false,
+                Code: ex.Code,
+                Message: ex.Message);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(
+                ex,
+                "建立商品後推播交易群組發生未預期例外：ListingId={ListingId}",
+                listingId);
+            return new CreateListingLineGroupShareResult(
+                Attempted: true,
+                Shared: false,
+                Code: "LINE_GROUP_PUSH_FAILED",
+                Message: "推播到交易群組失敗，請稍後再試。");
         }
     }
 

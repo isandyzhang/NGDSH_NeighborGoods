@@ -20,4 +20,7 @@ public sealed class CreateListingRequest
 
     /// <summary>建立時是否扣 1 點置頂次數並開啟 7 天置頂（與 Web UseTopPin）。</summary>
     public bool UseTopPin { get; init; }
+
+    /// <summary>建立成功後是否推播商品卡到 LINE 交易群組；未帶 JSON 時視為 false。</summary>
+    public bool ShareToTransactionGroup { get; init; }
 }
