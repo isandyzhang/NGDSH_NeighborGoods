@@ -7,11 +7,6 @@
     "environmentName": { "value": "prod" },
     "deploySignalR": { "value": true },
     "deployEmailResources": { "value": false },
-    "deployFunctionsApp": { "value": true },
-    "functionsResourceNameSuffix": { "value": "-flex" },
-    "functionsIsolatedRuntimeVersion": { "value": "10.0" },
-    "functionsFlexInstanceMemoryMB": { "value": 2048 },
-    "functionsFlexMaximumInstanceCount": { "value": 100 },
 
     "provisionSqlResources": { "value": false },
     "provisionStorageResources": { "value": false },
@@ -48,10 +43,10 @@
 
     "containerImage": { "value": "ghcr.io/isandyzhang/neighborgoods-api:latest" },
     "containerPort": { "value": 8080 },
-    "containerCpu": { "value": "1" },
-    "containerMemory": { "value": "2.0Gi" },
+    "containerCpu": { "value": "0.5" },
+    "containerMemory": { "value": "1.0Gi" },
     "minReplicas": { "value": 1 },
-    "maxReplicas": { "value": 3 },
+    "maxReplicas": { "value": 1 },
 
     "lineMessagingBaseUrl": { "value": "https://api.line.me/v2/bot" },
     "lineMessagingWebBaseUrl": { "value": "https://www.neighborgoodstw.com" },

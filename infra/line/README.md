@@ -21,13 +21,13 @@ This folder contains a PowerShell script that creates and deploys one LINE rich 
 - If `LiffUrl` is provided (e.g. `https://liff.line.me/{LiffId}`), URI areas use path links `liff.line.me/{LiffId}/listings` etc.
 - Otherwise URI areas fallback to `$WebBaseUrl` + path
 - Row 1, Area 1: open listings (`uri` `/listings`)
-- Row 1, Area 2: postback `action=myListings`（Functions webhook 回 Flex carousel）
-- Row 1, Area 3: postback `action=myMessages`（Functions webhook 回未讀摘要 Flex）
+- Row 1, Area 2: postback `action=myListings`（API webhook 回 Flex carousel）
+- Row 1, Area 3: postback `action=myMessages`（API webhook 回未讀摘要 Flex）
 - Row 2, Area 1: open create listing (`uri` `/listings/create`)
 - Row 2, Area 2: open account (`uri` `/account`)
 - Row 2, Area 3: open favorites (`uri` `/favorites`)
 
-Postback 由 Azure Functions `POST /api/line/webhook` 處理（需在 LINE Developers 將 Webhook URL 指到 Function App）。
+Postback 由 API `POST /api/v1/integrations/line/webhook` 處理（需在 LINE Developers 將 Webhook URL 指到 API）。
 
 ## Example usage
 
@@ -122,9 +122,7 @@ Optional GitHub Actions variables (set in `production` Environment):
 
 ### LINE Developers 設定
 
-1. Messaging API channel 的 Webhook URL 設為：
-   - API：`https://{api-host}/api/v1/integrations/line/webhook`
-   - 或既有 Azure Functions：`https://{functions-host}/api/line/webhook`
+1. Messaging API channel 的 Webhook URL 設為 `https://{api-host}/api/v1/integrations/line/webhook`。
 2. 開啟 **Use webhook**。
 3. 官方帳號允許加入群組（Allow bot to join group chats）。
 4. 確認 `LineMessagingApi__ChannelSecret` 已設定（簽章驗證用）。

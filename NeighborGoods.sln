@@ -15,8 +15,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NeighborGoods.Messaging", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NeighborGoods.Workers", "NeighborGoods.Workers\NeighborGoods.Workers.csproj", "{751D3C68-DA24-4661-AFEA-471C9F16B5B1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NeighborGoods.Functions", "NeighborGoods.Functions\NeighborGoods.Functions.csproj", "{31968C6C-7099-464A-B8BB-3B7D50AB8F45}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -99,18 +97,6 @@ Global
 		{751D3C68-DA24-4661-AFEA-471C9F16B5B1}.Release|x64.Build.0 = Release|Any CPU
 		{751D3C68-DA24-4661-AFEA-471C9F16B5B1}.Release|x86.ActiveCfg = Release|Any CPU
 		{751D3C68-DA24-4661-AFEA-471C9F16B5B1}.Release|x86.Build.0 = Release|Any CPU
-		{31968C6C-7099-464A-B8BB-3B7D50AB8F45}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{31968C6C-7099-464A-B8BB-3B7D50AB8F45}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{31968C6C-7099-464A-B8BB-3B7D50AB8F45}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{31968C6C-7099-464A-B8BB-3B7D50AB8F45}.Debug|x64.Build.0 = Debug|Any CPU
-		{31968C6C-7099-464A-B8BB-3B7D50AB8F45}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{31968C6C-7099-464A-B8BB-3B7D50AB8F45}.Debug|x86.Build.0 = Debug|Any CPU
-		{31968C6C-7099-464A-B8BB-3B7D50AB8F45}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{31968C6C-7099-464A-B8BB-3B7D50AB8F45}.Release|Any CPU.Build.0 = Release|Any CPU
-		{31968C6C-7099-464A-B8BB-3B7D50AB8F45}.Release|x64.ActiveCfg = Release|Any CPU
-		{31968C6C-7099-464A-B8BB-3B7D50AB8F45}.Release|x64.Build.0 = Release|Any CPU
-		{31968C6C-7099-464A-B8BB-3B7D50AB8F45}.Release|x86.ActiveCfg = Release|Any CPU
-		{31968C6C-7099-464A-B8BB-3B7D50AB8F45}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

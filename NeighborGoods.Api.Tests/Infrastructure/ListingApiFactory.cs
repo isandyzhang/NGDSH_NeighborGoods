@@ -33,6 +33,7 @@ internal sealed class ListingApiFactory(string connectionString) : WebApplicatio
         // 使用 UseSetting（寫入 host 設定）而非僅 ConfigureAppConfiguration：在 .NET 6+ Minimal Hosting
         // 與 WebApplicationFactory 下，Program 頂層讀取連線字串時，AppConfiguration 可能尚未合併。
         builder.UseSetting("ConnectionStrings:DefaultConnection", _connectionString);
+        builder.UseSetting("ScheduledJobs:Enabled", "false");
         builder.UseSetting("Line:ChannelId", "line-test-channel");
         builder.UseSetting("Line:ChannelSecret", "line-test-channel-secret");
         builder.UseSetting("Line:CallbackUrl", "https://localhost/api/v1/auth/line/callback");

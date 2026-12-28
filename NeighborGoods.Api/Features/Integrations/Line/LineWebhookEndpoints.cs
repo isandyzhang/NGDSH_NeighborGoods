@@ -10,6 +10,7 @@ public static class LineWebhookEndpoints
         app.MapPost("/api/v1/integrations/line/webhook", async (
             HttpContext httpContext,
             LineWebhookReplyService webhookReplyService,
+            ILogger<LineWebhookReplyService> logger,
             CancellationToken ct = default) =>
         {
             string body;
@@ -19,7 +20,15 @@ public static class LineWebhookEndpoints
             }
 
             var signature = httpContext.Request.Headers["X-Line-Signature"].FirstOrDefault();
-            var (ok, errorCode, _) = await webhookReplyService.ProcessAsync(body, signature, ct);
+            var (ok, errorCode, errorMessage) = await webhookReplyService.ProcessAsync(body, signature, ct);
+            if (!ok)
+            {
+                logger.LogWarning(
+                    "LINE webhook processing failed: errorCode={ErrorCode} errorMessage={ErrorMessage}",
+                    errorCode,
+                    errorMessage);
+            }
+
             if (!ok && errorCode == "LINE_WEBHOOK_SIGNATURE_INVALID")
             {
                 return Results.Unauthorized();

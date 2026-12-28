@@ -11,7 +11,6 @@ on:
       - 'NeighborGoods.Notifications/**'
       - 'NeighborGoods.Messaging/**'
       - 'NeighborGoods.Workers/**'
-      - 'NeighborGoods.Functions/**'
       - 'Dockerfile.api'
       - '.github/workflows/backend_ci.yml'
   pull_request:
@@ -24,7 +23,6 @@ on:
       - 'NeighborGoods.Notifications/**'
       - 'NeighborGoods.Messaging/**'
       - 'NeighborGoods.Workers/**'
-      - 'NeighborGoods.Functions/**'
       - 'Dockerfile.api'
       - '.github/workflows/backend_ci.yml'
 
@@ -54,7 +52,6 @@ jobs:
           dotnet format NeighborGoods.Notifications/NeighborGoods.Notifications.csproj --verify-no-changes --verbosity minimal
           dotnet format NeighborGoods.Messaging/NeighborGoods.Messaging.csproj --verify-no-changes --verbosity minimal
           dotnet format NeighborGoods.Workers/NeighborGoods.Workers.csproj --verify-no-changes --verbosity minimal
-          dotnet format NeighborGoods.Functions/NeighborGoods.Functions.csproj --verify-no-changes --verbosity minimal
 
       - name: Build backend
         run: |

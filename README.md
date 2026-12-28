@@ -8,7 +8,7 @@ The system is split into a React frontend and a .NET backend API, deployed on Az
 ### 1.1 Runtime Components
 
 - Frontend: `NeighborGoods.Frontend` (React + Vite + TypeScript)
-- Backend: `NeighborGoods.Api` (ASP.NET Core Minimal API)
+- Backend: `NeighborGoods.Api` (ASP.NET Core Minimal API, also runs the scheduled jobs)
 - Realtime: SignalR hub at `/hubs/messages`
 - Database: Azure SQL
 - Object storage: Azure Blob Storage
@@ -72,6 +72,8 @@ The API is organized by feature modules and mapped in `Program.cs`.
   - `POST /api/v1/auth/revoke`
   - `GET /api/v1/auth/line/login`
   - `GET /api/v1/auth/line/callback`
+- LINE Messaging webhook:
+  - `POST /api/v1/integrations/line/webhook`
 - Realtime:
   - `GET /hubs/messages` (SignalR)
 
@@ -126,6 +128,11 @@ Minimum required settings:
 Optional (use Azure SignalR Service instead of in-process SignalR):
 
 - `Azure__SignalR__ConnectionString` (or `AzureSignalR__ConnectionString`)
+
+Scheduled jobs (see [`docs/scheduled-jobs.md`](docs/scheduled-jobs.md)):
+
+- `ScheduledJobs__Enabled` (default: `true` in Production, `false` elsewhere)
+- `ScheduledJobs__ListingExpiryEnabled` (default: `false`)
 
 LINE login settings:
 
