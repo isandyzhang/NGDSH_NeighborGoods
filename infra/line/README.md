@@ -118,7 +118,7 @@ Optional GitHub Actions variables (set in `production` Environment):
 
 ## 交易群組（自動取得 groupId）
 
-刊登成功後可「分享到交易群組」，由官方帳號把商品 Flex 卡推到全站唯一的 LINE **一般群組**（不是社群）。
+刊登成功後可「分享到交易群組」：由賣家用自己的 LINE 身份開啟 shareTargetPicker，自行選擇社宅交易群並送出商品 Flex 卡。官方帳號不再代推，因此不會依群組人數扣 Messaging API 則數。交易群仍須是 LINE **一般群組**（不是社群）；Flex 卡無法發到社群。
 
 ### LINE Developers 設定
 

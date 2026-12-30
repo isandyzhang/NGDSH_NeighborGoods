@@ -234,11 +234,9 @@ public sealed class LineTransactionGroupTests
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.True(body.GetProperty("success").GetBoolean());
         var share = body.GetProperty("data").GetProperty("lineGroupShare");
-        Assert.True(share.GetProperty("attempted").GetBoolean());
-        Assert.True(share.GetProperty("shared").GetBoolean());
-        Assert.Equal(JsonValueKind.Null, share.GetProperty("code").ValueKind);
-        Assert.Single(FakeLineMessageSender.PushFlexMessages);
-        Assert.Equal("C-create-share-ok", FakeLineMessageSender.PushFlexMessages[0].UserId);
+        Assert.False(share.GetProperty("attempted").GetBoolean());
+        Assert.False(share.GetProperty("shared").GetBoolean());
+        Assert.Empty(FakeLineMessageSender.PushFlexMessages);
     }
 
     [Fact]
@@ -268,9 +266,8 @@ public sealed class LineTransactionGroupTests
         Assert.True(body.GetProperty("success").GetBoolean());
         Assert.NotEqual(Guid.Empty, body.GetProperty("data").GetProperty("id").GetGuid());
         var share = body.GetProperty("data").GetProperty("lineGroupShare");
-        Assert.True(share.GetProperty("attempted").GetBoolean());
+        Assert.False(share.GetProperty("attempted").GetBoolean());
         Assert.False(share.GetProperty("shared").GetBoolean());
-        Assert.Equal("LINE_TRANSACTION_GROUP_MISSING", share.GetProperty("code").GetString());
         Assert.Empty(FakeLineMessageSender.PushFlexMessages);
     }
 

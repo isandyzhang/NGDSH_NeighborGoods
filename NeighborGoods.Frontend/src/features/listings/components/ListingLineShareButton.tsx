@@ -18,6 +18,12 @@ type ListingLineShareButtonProps = {
   variant?: ButtonVariant
   className?: string
   noticeClassName?: string
+  helperText?: string | null
+  flexLabel?: string
+  textLabel?: string
+  compact?: boolean
+  recommendBadge?: boolean
+  showCommunityNotice?: boolean
   onNotice?: (message: string | null) => void
 }
 
@@ -29,6 +35,12 @@ export const ListingLineShareButton = ({
   variant = 'secondary',
   className = 'min-h-[3.2rem] text-lg font-semibold md:text-2xl',
   noticeClassName = 'text-base text-text-subtle',
+  helperText = null,
+  flexLabel = LINE_FLEX_SHARE_LABEL,
+  textLabel = LINE_TEXT_SHARE_LABEL,
+  compact = false,
+  recommendBadge = false,
+  showCommunityNotice = true,
   onNotice,
 }: ListingLineShareButtonProps) => {
   const [modeReady, setModeReady] = useState(false)
@@ -106,32 +118,57 @@ export const ListingLineShareButton = ({
     )
   }
 
+  const flexButton = (
+    <Button
+      type="button"
+      fullWidth={fullWidth}
+      variant={compact ? variant : 'primary'}
+      className={className}
+      disabled={actionDisabled || flexBusy || textBusy}
+      onClick={() => void handleFlexShare()}
+    >
+      <span className="inline-flex items-center justify-center gap-2">
+        <span>{flexBusy ? '準備分享…' : flexLabel}</span>
+        {recommendBadge && !flexBusy ? (
+          <span className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-sm font-medium">
+            👍 推薦
+          </span>
+        ) : null}
+      </span>
+    </Button>
+  )
+
+  const textButton = (
+    <Button
+      type="button"
+      fullWidth={fullWidth}
+      variant={variant}
+      className={className}
+      disabled={actionDisabled || flexBusy || textBusy}
+      onClick={handleTextShare}
+    >
+      <span className="inline-flex items-center justify-center gap-2">
+        <span>{textBusy ? '分享中…' : textLabel}</span>
+        {recommendBadge && !textBusy && (compact || !flexMode) ? (
+          <span className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-sm font-medium">
+            👍 推薦
+          </span>
+        ) : null}
+      </span>
+    </Button>
+  )
+
   if (flexMode) {
     return (
       <div className="flex flex-col gap-2">
         <div className="space-y-1">
-          <Button
-            type="button"
-            fullWidth={fullWidth}
-            variant="primary"
-            className={className}
-            disabled={actionDisabled || flexBusy || textBusy}
-            onClick={() => void handleFlexShare()}
-          >
-            {flexBusy ? '準備 Flex 分享…' : LINE_FLEX_SHARE_LABEL}
-          </Button>
-          <p className="text-center text-xs text-text-muted">{LINE_FLEX_COMMUNITY_NOTICE}</p>
+          {flexButton}
+          {showCommunityNotice ? (
+            <p className="text-center text-xs text-text-muted">{LINE_FLEX_COMMUNITY_NOTICE}</p>
+          ) : null}
+          {helperText ? <p className="text-center text-sm text-text-subtle">{helperText}</p> : null}
         </div>
-        <Button
-          type="button"
-          fullWidth={fullWidth}
-          variant={variant}
-          className={className}
-          disabled={actionDisabled || flexBusy || textBusy}
-          onClick={handleTextShare}
-        >
-          {textBusy ? '分享中…' : LINE_TEXT_SHARE_LABEL}
-        </Button>
+        {compact ? null : textButton}
         {localNotice ? <p className={noticeClassName}>{localNotice}</p> : null}
       </div>
     )
@@ -139,16 +176,8 @@ export const ListingLineShareButton = ({
 
   return (
     <div className="space-y-1">
-      <Button
-        type="button"
-        fullWidth={fullWidth}
-        variant={variant}
-        className={className}
-        disabled={actionDisabled || textBusy}
-        onClick={handleTextShare}
-      >
-        {textBusy ? '分享中…' : LINE_TEXT_SHARE_LABEL}
-      </Button>
+      {textButton}
+      {helperText ? <p className="text-center text-sm text-text-subtle">{helperText}</p> : null}
       {localNotice ? <p className={noticeClassName}>{localNotice}</p> : null}
     </div>
   )
